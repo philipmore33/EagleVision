@@ -1,0 +1,1 @@
+# Este ficheiro pode agregar dependências específicas dos testes, caso necessário.

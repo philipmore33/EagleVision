@@ -1,0 +1,57 @@
+version: "3.10"
+
+services:
+  api:
+    build:
+      context: ./backend/containers/api
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/containers/api/app:/app/app
+      - ./backend/containers/base:/app/base
+    depends_on:
+      - db
+    command: >
+      uvicorn app.main:app
+      --host 0.0.0.0
+      --port 8000
+
+  drive-sync:
+    build:
+      context: ./backend/containers/drive-sync
+    env_file:
+      - .env
+    volumes:
+      - ./backend/containers/base:/app/base
+    depends_on:
+      - api
+    command: >
+      python worker.py
+
+  frontend:
+    build:
+      context: ./frontend
+    env_file:
+      - .env
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+    command: >
+      npm run dev -- --host 0.0.0.0 --port 5173
+
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: eaglevision
+      POSTGRES_USER: eaglevision
+      POSTGRES_PASSWORD: eaglevision
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

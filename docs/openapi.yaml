@@ -1,0 +1,111 @@
+openapi: 3.0.3
+info:
+  title: Eagle Vision API
+  version: 0.1.0
+  description: >
+    API FastAPI do Codex Lux para chat contextual e operações de sincronização.
+servers:
+  - url: http://localhost:8000
+paths:
+  /health:
+    get:
+      summary: Estado do serviço
+      responses:
+        "200":
+          description: Serviço operacional
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+  /auth/token:
+    post:
+      summary: Gera token de desenvolvimento
+      parameters:
+        - in: query
+          name: username
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Token emitido
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TokenResponse"
+  /chat/query:
+    post:
+      summary: Gera resposta com base nos embeddings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChatRequest"
+      responses:
+        "200":
+          description: Resposta gerada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChatResponse"
+  /drive/sync:
+    post:
+      summary: Dispara sincronização manual com o Drive
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Sincronização agendada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DriveSyncResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    TokenResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        expires_at:
+          type: string
+          format: date-time
+    ChatRequest:
+      type: object
+      properties:
+        question:
+          type: string
+        index:
+          type: string
+          nullable: true
+      required:
+        - question
+    ChatResponse:
+      type: object
+      properties:
+        answer:
+          type: string
+        sources:
+          type: array
+          items:
+            type: string
+    DriveSyncResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        scheduled_at:
+          type: string
+          format: date-time
